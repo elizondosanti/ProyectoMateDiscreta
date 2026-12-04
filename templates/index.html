@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Préstamos por Etapas</title>
+  <meta name="description" content="Verificación formal de contratos inteligentes para préstamos inmobiliarios por etapas.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <header class="barra">
+    <span class="ruta">Matemática Discreta I <span class="sep">/</span> Proyecto <span class="sep">/</span> <b>Préstamos por etapas</b></span>
+    <nav class="enlaces"><a href="/" aria-current="page">Evaluador</a><a href="/algoritmo">Algoritmo y diagrama de flujo</a></nav>
+  </header>
+
+  <main class="pagina">
+    <h1>Evaluador de préstamos por etapas</h1>
+    <p class="descripcion">Sistema de verificación formal para contratos inteligentes de préstamos inmobiliarios.
+      El algoritmo recibe las condiciones de desembolso de cada etapa y, mediante tablas de verdad, equivalencias,
+      reglas de inferencia y cuantificadores, verifica que el contrato no tenga contradicciones ni estados muertos.</p>
+
+    <div class="callout">
+      <div>
+        <b>Cómo funciona</b>
+        <ol>
+          <li>Seleccione el tipo de proyecto e ingrese el monto, el plazo y la garantía.</li>
+          <li>Proponga el número de etapas, el porcentaje de fondos de cada una y su condición de desembolso.</li>
+          <li>El algoritmo valida la propuesta: la aprueba, la ajusta o la rechaza explicando las razones.</li>
+          <li>Si se aprueba, se definen las etapas, la tasa de interés y las condiciones del contrato.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="casos">
+      <span class="tenue">Casos de prueba:</span>
+      <button type="button" class="boton-texto" data-caso="1">Caso 1: contrato correcto</button>
+      <button type="button" class="boton-texto" data-caso="2">Caso 2: condición contradictoria</button>
+      <button type="button" class="boton-texto" data-caso="3">Caso 3: propuesta que se ajusta</button>
+    </div>
+
+    <form id="formulario" novalidate>
+      <h2>Solicitud</h2>
+      <div class="propiedades">
+        <label class="propiedad" for="tipo">
+          <span class="propiedad__nombre">Tipo de proyecto</span>
+          <select id="tipo" required></select>
+        </label>
+        <label class="propiedad" for="monto">
+          <span class="propiedad__nombre">Monto del préstamo</span>
+          <span class="propiedad__valor"><input id="monto" type="number" min="0" step="1000" inputmode="decimal" placeholder="USD">
+            <small id="ayuda-monto"></small></span>
+        </label>
+        <label class="propiedad" for="plazo">
+          <span class="propiedad__nombre">Plazo de pago</span>
+          <span class="propiedad__valor"><input id="plazo" type="number" min="1" value="20" placeholder="años">
+            <small id="ayuda-plazo"></small></span>
+        </label>
+        <label class="propiedad" for="garantia">
+          <span class="propiedad__nombre">Garantía bloqueada</span>
+          <span class="propiedad__valor"><input id="garantia" type="number" min="0" step="1000" inputmode="decimal" placeholder="USD">
+            <small id="ayuda-garantia"></small></span>
+        </label>
+      </div>
+      <details class="toggle" id="reglas-tipo-envoltura">
+        <summary>Reglas del tipo de proyecto seleccionado</summary>
+        <div id="reglas-tipo"></div>
+      </details>
+
+      <h2>Etapas</h2>
+      <p class="tenue">Su distribución es una propuesta: el evaluador puede aprobarla, ajustarla o rechazarla.</p>
+      <div class="herramientas">
+        <label class="en-linea" for="num-etapas">Número de etapas <input id="num-etapas" type="number" min="1" max="30" value="5"></label>
+        <button type="button" class="boton-texto" id="usar-plantilla">Usar plantilla sugerida</button>
+        <button type="button" class="boton-texto" id="repartir">Repartir en partes iguales</button>
+      </div>
+      <div class="tabla-etapas" role="table" aria-label="Etapas propuestas">
+        <div class="fila fila--cabecera" role="row">
+          <span>#</span><span>Etapa</span><span>% fondos</span><span>Días</span><span>Condición de desembolso</span><span></span>
+        </div>
+        <div id="lista-etapas"></div>
+        <div class="fila fila--total" role="row" id="total-etapas"></div>
+      </div>
+      <datalist id="nombres-etapa"></datalist>
+      <details class="toggle">
+        <summary>Proposiciones y conectivas disponibles</summary>
+        <div id="leyenda"></div>
+      </details>
+
+      <div class="enviar">
+        <p id="error-formulario" class="error" role="alert"></p>
+        <button type="submit" class="boton" id="boton-evaluar">Evaluar solicitud</button>
+      </div>
+    </form>
+
+    <section id="resultado" hidden></section>
+  </main>
+
+  <template id="tpl-etapa">
+    <div class="fila etapa" role="row">
+      <span class="etapa__num"></span>
+      <input class="e-nombre" list="nombres-etapa" maxlength="80" aria-label="Nombre de la etapa">
+      <input class="e-pct" type="number" min="0" max="100" step="0.5" aria-label="Porcentaje de fondos">
+      <input class="e-dias" type="number" min="1" step="1" aria-label="Días">
+      <span class="etapa__cond"><input class="e-cond" maxlength="200" spellcheck="false" aria-label="Condición de desembolso">
+        <small class="e-cond-info"></small></span>
+      <button type="button" class="e-quitar" aria-label="Quitar etapa">×</button>
+    </div>
+  </template>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

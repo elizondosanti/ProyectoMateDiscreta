@@ -1,0 +1,43 @@
+ALGORITMO EvaluarContrato(tipo, M, plazo, G, etapas[1..n])
+  // Entrada: M = monto, G = garantía, etapas[i] = (nombre, pct_i, dias_i, G_i)
+  // Salida: APROBADO | APROBADO_CON_AJUSTES | RECHAZADO (con razones)
+
+  1. PARA i = 1 HASTA n HACER
+         f_i <- ParsearFormula(G_i)            // árbol sintáctico; error => RECHAZAR
+         T_i <- TablaDeVerdad(f_i)             // 2^k filas, k = variables de f_i
+         clase_i <- Clasificar(T_i)            // tautología | contingencia | contradicción
+         saldo_i <- Implica(f_i, P)            // f_i -> P es tautología
+         evid_i  <- Implica(f_i, R)            // f_i -> R es tautología
+     FIN PARA
+
+  2. requisitos <- (M_min <= M <= M_max)
+                 Y (G / M >= cobertura_min)
+                 Y (plazo <= plazo_max)
+                 Y (PARA TODO i: clase_i != contradicción)   // sin estados muertos
+                 Y (PARA TODO i: saldo_i) Y (PARA TODO i: evid_i)
+     SI NO requisitos ENTONCES RETORNAR RECHAZADO(motivo concreto)
+
+  3. ajustables <- (n_min <= n <= n_max)
+                 Y (SUMA(pct_i) = 100)
+                 Y (PARA TODO i: 5 <= pct_i <= pct_max)
+                 Y (pct_1 <= anticipo_max) Y (pct_n >= retención_min)
+     SI NO ajustables ENTONCES etapas <- Contraoferta(etapas)   // fusionar, dividir, proyectar
+
+  4. PARA i = 1 HASTA n HACER
+         noDesembolso_i <- FormaNormalNegativa(NO G_i)          // De Morgan, doble negación, A->B == NO A O B
+         VERIFICAR Equivalente(NO G_i, noDesembolso_i)           // tabla de verdad
+     FIN PARA
+
+  5. AFD <- ConstruirAutomata(E0, E1..En, EF, EL)                 // guardas σ_ok, σ_tarde, σ_no, σ_grave
+     VERIFICAR Determinista(AFD)        // las guardas de cada estado forman una partición
+     VERIFICAR Alcanzable(EF, desde E0) // búsqueda en anchura (BFS)
+     VERIFICAR SinEstadosMuertos(AFD)   // todo estado no final llega a EF o EL
+
+  6. VERIFICAR ModusPonens, ModusTollens, Simplificación(G_i |= P, G_i |= R)
+     VERIFICAR SilogismoHipotético(E1 -> E2 -> ... -> EF)         // cada regla es tautología
+     SI alguna verificación falla ENTONCES RETORNAR RECHAZADO
+
+  7. tasa <- TasaBase(tipo) +/- ajustes(cobertura, n, anticipo, plazo, M), limitada a [6 %, 22 %]
+     cuota <- M * r / (1 - (1 + r)^(-N))                          // sistema francés
+     SI hubo contraoferta ENTONCES RETORNAR APROBADO_CON_AJUSTES SINO RETORNAR APROBADO
+FIN ALGORITMO

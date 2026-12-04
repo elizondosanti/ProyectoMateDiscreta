@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Algoritmo · Préstamos por Etapas</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <header class="barra">
+    <span class="ruta">Matemática Discreta I <span class="sep">/</span> Proyecto <span class="sep">/</span> <b>Algoritmo</b></span>
+    <nav class="enlaces"><a href="/">Evaluador</a><a href="/algoritmo" aria-current="page">Algoritmo y diagrama de flujo</a></nav>
+  </header>
+  <main class="pagina">
+    <h1>Algoritmo evaluador</h1>
+    <p class="descripcion">El mismo orden de pasos que ejecuta el código de <code>prestamos/evaluador.py</code>.
+      Cada decisión del diagrama corresponde a una verificación formal: tablas de verdad, equivalencias, reglas de
+      inferencia, cuantificadores y autómata finito determinista.</p>
+    <h2>Diagrama de flujo</h2>
+    <div class="figura"><img src="{{ url_for('static', filename='diagrama_flujo.png') }}" alt="Diagrama de flujo del algoritmo evaluador"></div>
+    <h2>Seudocódigo</h2>
+    <pre class="codigo">{{ seudocodigo }}</pre>
+  </main>
+</body>
+</html>
