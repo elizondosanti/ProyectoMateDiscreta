@@ -36,7 +36,7 @@ y el seudocódigo.
 | `prestamos/catalogo.py` | Tipos de proyecto, perfiles de riesgo y plantillas de etapas |
 | `app.py`, `templates/`, `static/` | Servidor Flask e interfaz web |
 | `tests/` | Pruebas automáticas |
-| `docs/` | Informe técnico, presentación, seudocódigo y guía de exposición |
+| `docs/` | Informe técnico, presentación y seudocódigo |
 
 Las tasas, los rangos y los porcentajes del catálogo son ilustrativos. Los oráculos, la IA y los sensores se
 modelan como proposiciones lógicas (P, R, O, C, S, H, Q, X); el programa no consulta servicios reales.

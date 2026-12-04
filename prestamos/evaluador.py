@@ -1,12 +1,4 @@
-"""Algoritmo Evaluador de Contratos Inteligentes.
-
-Recibe la solicitud del usuario (tipo de proyecto, monto, garantía, plazo y
-etapas propuestas con sus condiciones), la verifica con tablas de verdad,
-equivalencias, reglas de inferencia y cuantificadores, decide si el préstamo
-se aprueba, ajusta las etapas cuando la propuesta no cumple las reglas y
-define las condiciones del contrato, comprobando que no tenga contradicciones
-ni estados muertos.
-"""
+"""Algoritmo Evaluador de Contratos Inteligentes."""
 
 from __future__ import annotations
 
@@ -23,7 +15,6 @@ COMISION_APERTURA = 1.0  # % del monto
 TOL = 1e-6
 
 
-# Mensaje que ve el usuario cuando falla cada requisito no negociable.
 MOTIVOS_RECHAZO = {
     "MONTO": "El monto está fuera del rango permitido para este tipo de proyecto",
     "GARANTIA": "La garantía no cubre el mínimo requerido",
@@ -39,7 +30,6 @@ class SolicitudInvalida(ValueError):
     pass
 
 
-# entrada
 def _numero(valor, campo, minimo=None):
     try:
         x = float(valor)
@@ -83,7 +73,6 @@ def normalizar_solicitud(datos: dict) -> dict:
     }
 
 
-# verificaciones formales
 def _verif(codigo, formula, descripcion, cumple, detalle, tipo="ajustable"):
     return {"codigo": codigo, "formula": formula, "descripcion": descripcion,
             "cumple": bool(cumple), "detalle": detalle, "tipo": tipo}
@@ -129,7 +118,6 @@ def verificar_propuesta(sol: dict, reglas: dict, condiciones) -> list[dict]:
     duracion_max = _duracion_max(sol["tipo"])
     v = []
 
-    # Requisitos no negociables (rechazo)
     v.append(_verif(
         "MONTO", f"{_fmt(reglas['monto_min'])} ≤ M ≤ {_fmt(reglas['monto_max'])}",
         "El monto solicitado está dentro del rango para el tipo de proyecto",
@@ -163,7 +151,6 @@ def verificar_propuesta(sol: dict, reglas: dict, condiciones) -> list[dict]:
                     "Ninguna etapa puede desembolsar sin evidencia validada del avance", not sin_evid,
                     f"La(s) etapa(s) {sin_evid} no exigen R" if sin_evid else "Todas exigen R", "requisito"))
 
-    # Condiciones de la propuesta que el sistema puede ajustar
     v.append(_verif("N_ETAPAS", f"{reglas['etapas_min']} ≤ |Etapas| ≤ {reglas['etapas_max']}",
                     "Número de etapas permitido", reglas["etapas_min"] <= n <= reglas["etapas_max"], f"|Etapas| = {n}"))
     v.append(_verif("SUMA_100", "Σ pct(e) = 100 %", "La distribución de fondos suma exactamente 100 %",
@@ -200,7 +187,6 @@ def _duracion_max(tipo_id):
     return round(1.5 * sum(e["dias"] for e in K.plantilla_etapas(tipo_id)))
 
 
-# ajustes
 def _limites(n, reglas):
     lo = [float(K.PCT_MIN_ETAPA)] * n
     hi = [float(reglas["pct_max_etapa"])] * n
@@ -239,12 +225,10 @@ def proyectar(pcts, lo, hi, total=100.0):
         libres = [i for i in range(len(x)) if (exceso > 0 and x[i] < hi[i] - 1e-12) or (exceso < 0 and x[i] > lo[i] + 1e-12)]
         if not libres:
             break
-        # Reparte el exceso en proporción a la holgura de cada etapa.
         holgura = {i: (hi[i] - x[i]) if exceso > 0 else (x[i] - lo[i]) for i in libres}
         total_holgura = sum(holgura.values())
         for i in libres:
             x[i] += exceso * holgura[i] / total_holgura
-    # Redondeo a 2 decimales conservando la suma exacta.
     r = [round(v, 2) for v in x]
     residuo = round(total - sum(r), 2)
     orden = sorted(range(len(r)), key=lambda i: -r[i])
@@ -298,7 +282,6 @@ def ajustar(sol: dict, reglas: dict) -> tuple[list[dict], list[str]]:
     return etapas, cambios
 
 
-# condiciones
 def calcular_tasa(sol, reglas, etapas, cobertura):
     desglose = [("Tasa base (riesgo " + reglas["perfil_nombre"].lower() + ")", reglas["tasa_base"])]
     razon = cobertura / reglas["cobertura_min"]
@@ -368,7 +351,6 @@ def tolerancia_max(dias):
     return max(30, round(dias * 0.5))
 
 
-# principal
 def evaluar(datos: dict) -> dict:
     sol = normalizar_solicitud(datos)
     reglas = K.reglas_tipo(sol["tipo"])
@@ -396,7 +378,6 @@ def evaluar(datos: dict) -> dict:
     etapas, ajustes = ajustar(sol, reglas) if necesita_ajuste else ([dict(e) for e in sol["etapas"]], [])
 
     contrato = generar_contrato(sol, reglas, etapas, cobertura)
-    # Última barrera: el contrato final debe superar las reglas de inferencia y el autómata.
     v = contrato["verificacion_afd"]
     if v["estados_muertos"] or not v["final_alcanzable"] or not v["determinista"]:
         razones.append(f"El autómata del contrato tiene estados muertos: {v['estados_muertos']}.")

@@ -7,7 +7,6 @@ import unicodedata
 
 from .logica import PROPOSICIONES
 
-# perfiles de riesgo
 # tasa_base: % anual. cobertura_min: garantía / monto del préstamo.
 PERFILES = {
     "bajo": {
@@ -35,7 +34,6 @@ PERFILES = {
 PCT_MIN_ETAPA = 5  # ninguna etapa puede liberar menos del 5 %
 TASA_MIN, TASA_MAX = 6.0, 22.0
 
-# plantillas de etapas
 # (nombre, % de fondos, días de ejecución)
 ARQUETIPOS = {
     "vivienda": [
@@ -86,11 +84,9 @@ ARQUETIPOS = {
     ],
 }
 
-# tipos de proyecto
 # id, nombre, categoría, arquetipo, perfil, monto mín, monto máx (USD),
 # factor de duración, plazo máximo del préstamo (años)
 _TIPOS = [
-    # Residencial
     ("casa", "Casa unifamiliar", "Residencial", "vivienda", "bajo", 20_000, 600_000, 1.0, 30),
     ("casa_interes_social", "Vivienda de interés social", "Residencial", "vivienda", "bajo", 10_000, 120_000, 0.8, 30),
     ("casa_campo", "Casa de campo / rural", "Residencial", "vivienda", "medio", 20_000, 500_000, 1.1, 25),
@@ -103,7 +99,6 @@ _TIPOS = [
     ("vivienda_modular", "Vivienda modular / prefabricada", "Residencial", "modular", "bajo", 15_000, 400_000, 1.0, 25),
     ("residencia_estudiantil", "Residencia estudiantil", "Residencial", "edificio_alto", "medio", 1_000_000, 25_000_000, 0.7, 20),
     ("residencia_adultos_mayores", "Residencia para adultos mayores", "Residencial", "institucional", "medio", 500_000, 20_000_000, 1.0, 20),
-    # Comercial
     ("local_comercial", "Local comercial", "Comercial", "comercial", "medio", 30_000, 1_500_000, 0.8, 20),
     ("plaza_comercial", "Plaza comercial (strip mall)", "Comercial", "comercial", "medio", 500_000, 15_000_000, 1.3, 20),
     ("centro_comercial", "Centro comercial (mall)", "Comercial", "edificio_alto", "alto", 5_000_000, 150_000_000, 1.1, 20),
@@ -118,7 +113,6 @@ _TIPOS = [
     ("estacion_servicio", "Estación de servicio (gasolinera)", "Comercial", "comercial", "alto", 300_000, 5_000_000, 0.9, 15),
     ("concesionario", "Concesionario / sala de exhibición", "Comercial", "comercial", "medio", 300_000, 10_000_000, 1.0, 20),
     ("parqueo", "Edificio de parqueos", "Comercial", "edificio_alto", "medio", 500_000, 30_000_000, 0.7, 20),
-    # Industrial y logístico
     ("bodega", "Bodega / almacén", "Industrial", "industrial", "bajo", 100_000, 10_000_000, 0.8, 20),
     ("nave_industrial", "Nave industrial / fábrica", "Industrial", "industrial", "medio", 500_000, 50_000_000, 1.0, 20),
     ("centro_logistico", "Centro logístico / de distribución", "Industrial", "industrial", "medio", 2_000_000, 80_000_000, 1.2, 20),
@@ -127,7 +121,6 @@ _TIPOS = [
     ("frigorifico", "Frigorífico / cámara de refrigeración", "Industrial", "industrial", "medio", 300_000, 20_000_000, 0.9, 20),
     ("planta_agroindustrial", "Planta agroindustrial", "Industrial", "industrial", "alto", 500_000, 40_000_000, 1.1, 20),
     ("planta_tratamiento", "Planta de tratamiento de aguas", "Industrial", "energia", "alto", 1_000_000, 50_000_000, 1.2, 25),
-    # Institucional y servicios
     ("clinica", "Clínica / consultorios médicos", "Institucional", "institucional", "medio", 200_000, 15_000_000, 0.8, 20),
     ("hospital", "Hospital", "Institucional", "institucional", "alto", 5_000_000, 250_000_000, 1.6, 25),
     ("escuela", "Centro educativo / escuela", "Institucional", "institucional", "bajo", 300_000, 20_000_000, 1.0, 25),
@@ -137,12 +130,10 @@ _TIPOS = [
     ("centro_deportivo", "Centro deportivo / gimnasio", "Institucional", "comercial", "medio", 200_000, 30_000_000, 1.1, 20),
     ("centro_eventos", "Centro de eventos / auditorio", "Institucional", "institucional", "alto", 500_000, 50_000_000, 1.1, 20),
     ("laboratorio", "Laboratorio", "Institucional", "institucional", "alto", 500_000, 40_000_000, 1.0, 20),
-    # Turismo y agro
     ("cabanas", "Cabañas turísticas / eco-lodge", "Turismo y agro", "vivienda", "alto", 50_000, 3_000_000, 0.9, 15),
     ("glamping", "Glamping", "Turismo y agro", "modular", "medio", 30_000, 1_500_000, 0.7, 10),
     ("invernadero", "Invernadero", "Turismo y agro", "agro", "medio", 20_000, 3_000_000, 1.0, 15),
     ("granja", "Instalaciones agropecuarias (granja / finca)", "Turismo y agro", "agro", "medio", 30_000, 5_000_000, 1.2, 20),
-    # Desarrollo de suelo e infraestructura
     ("lotificacion", "Urbanización / lotificación", "Infraestructura", "urbanizacion", "alto", 500_000, 50_000_000, 1.0, 20),
     ("parque_solar", "Parque solar / energía renovable", "Infraestructura", "energia", "medio", 500_000, 150_000_000, 1.0, 25),
     ("parque_eolico", "Parque eólico", "Infraestructura", "energia", "alto", 5_000_000, 300_000_000, 1.4, 25),
@@ -157,7 +148,6 @@ TIPOS = {
     for t in _TIPOS
 }
 
-# hitos por etapa
 # Palabra clave en el nombre de la etapa -> (hito verificable, evidencias)
 _HITOS = [
     ("permiso", "Permisos de construcción aprobados y registrados",

@@ -1,18 +1,4 @@
-"""Autómata finito determinista (máquina de estados) del contrato inteligente.
-
-Estados:
-    E0          Contrato aprobado (aún no desplegado)
-    E1 … En     Etapa i en ejecución, esperando validación del hito
-    EF          Contrato finalizado: se liberó el 100 % de los fondos
-    EL          Incumplimiento grave: se ejecuta la garantía (terminal)
-
-Alfabeto (cada símbolo es una fórmula sobre la guarda Gi de la etapa):
-    desplegar   el contrato se publica en la blockchain
-    σ_ok        Gi ∧ Q      cumple el hito dentro del plazo  -> libera fondos
-    σ_tarde     Gi ∧ ¬Q     cumple el hito fuera de plazo   -> libera fondos + penalización
-    σ_no        ¬Gi ∧ ¬X    no cumple, dentro de tolerancia -> no libera fondos
-    σ_grave     ¬Gi ∧ X     no cumple y excede la tolerancia -> ejecuta la garantía
-"""
+"""Autómata finito determinista (máquina de estados) del contrato inteligente."""
 
 from __future__ import annotations
 
@@ -44,7 +30,6 @@ class AFD:
         self.inicial = inicial
         self.finales = set(finales)
         self.etiquetas = etiquetas or {}
-        # Aristas que nunca pueden dispararse porque su guarda es una contradicción.
         self.deshabilitadas: set[tuple[str, str]] = set()
 
     def es_total(self) -> bool:

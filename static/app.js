@@ -21,7 +21,6 @@ async function api(url, cuerpo) {
 
 const estado = { catalogo: null, tipos: [], tipo: null, etapas: [], etapasEditadas: false };
 
-/* ------------------------------------------------------------ catálogo */
 
 async function iniciar() {
   try {
@@ -68,7 +67,6 @@ function seleccionarTipo(id) {
 const lectura = (nombre, valor) =>
   `<div class="propiedad propiedad--lectura"><span class="propiedad__nombre">${esc(nombre)}</span><span class="propiedad__valor">${esc(valor)}</span></div>`;
 
-/* -------------------------------------------------------------- etapas */
 
 function cargarPlantilla() {
   estado.etapas = estado.tipo.plantilla.map((e) => ({ ...e, condicion: CONDICION_DEFECTO }));
@@ -150,7 +148,6 @@ function actualizarGarantia() {
   salida.innerHTML = `Cobertura <span class="${cobertura >= minimo ? "bien" : "mal"}">${num.format(cobertura * 100)} %</span> · mínimo ${Math.round(minimo * 100)} %`;
 }
 
-/* ------------------------------------------------------------- envío */
 
 async function enviar(ev) {
   ev.preventDefault();
@@ -184,7 +181,6 @@ async function enviar(ev) {
   }
 }
 
-/* --------------------------------------------------------- resultado */
 
 const VEREDICTOS = {
   APROBADO: ["verde", "Préstamo aprobado", "La propuesta cumple todas las reglas. Estas son las condiciones del contrato."],
@@ -223,7 +219,6 @@ function bloqueComparacion(r) {
   return tabla(["#", "Etapa", ">% propuesto", ">% aprobado", ">Desembolso"], filas);
 }
 
-/* ------------------------------------------------------------ eventos */
 
 document.addEventListener("DOMContentLoaded", () => {
   iniciar();
@@ -266,7 +261,6 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 
-/* --------------------------------------------------- casos de prueba */
 
 const CASOS = {
   1: { tipo: "casa", monto: 150000, plazo: 20, garantia: 60000, etapas: [

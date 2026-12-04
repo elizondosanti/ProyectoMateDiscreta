@@ -1,16 +1,4 @@
-"""Motor de lógica proposicional.
-
-Permite escribir condiciones de desembolso como fórmulas (p. ej. ``P ∧ R ∧ O``),
-generar su tabla de verdad, clasificarlas (tautología, contingencia o
-contradicción), comprobar equivalencias, consecuencias lógicas y particiones.
-
-Sintaxis aceptada (se pueden mezclar):
-    negación      ¬  !  ~  not  no
-    conjunción    ∧  &  and  y
-    disyunción    ∨  |  or
-    implicación   →  ->  =>
-    bicondicional ↔  <->  <=>
-"""
+"""Motor de lógica proposicional."""
 
 from __future__ import annotations
 
@@ -18,7 +6,6 @@ import itertools
 import re
 from dataclasses import dataclass
 
-# Proposiciones atómicas que el contrato sabe evaluar (vienen de oráculos, IA, IoT).
 PROPOSICIONES = {
     "P": "Saldo del contrato suficiente para el desembolso de la etapa",
     "R": "Evidencia de avance validada por IA (fotos, drones, planos)",
@@ -35,7 +22,6 @@ class ErrorFormula(ValueError):
     pass
 
 
-# AST
 @dataclass(frozen=True)
 class Var:
     nombre: str
@@ -118,7 +104,6 @@ def variables(formula) -> list[str]:
     return sorted(encontradas, key=lambda x: (orden.index(x) if x in orden else 99, x))
 
 
-# parser
 _SINONIMOS = [
     (r"<->|<=>|↔", "↔"),
     (r"->|=>|→", "→"),
@@ -223,7 +208,6 @@ def parsear(texto: str, permitidas=PROPOSICIONES):
     return arbol
 
 
-# tablas de verdad
 def asignaciones(nombres):
     for valores in itertools.product([True, False], repeat=len(nombres)):
         yield dict(zip(nombres, valores))
@@ -287,7 +271,6 @@ def y(*formulas):
     return r
 
 
-# equivalencias e inferencia
 def forma_normal_negativa(f):
     """Reescribe f sólo con ¬ sobre átomos, aplicando equivalencias lógicas:
 

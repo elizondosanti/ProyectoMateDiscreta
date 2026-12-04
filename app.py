@@ -72,7 +72,6 @@ def _probar_puerto(puerto: int) -> str | None:
 
 
 if __name__ == "__main__":
-    # Puerto: primer argumento (python app.py 8080), variable PORT o 8000 por defecto.
     puerto = int(sys.argv[1] if len(sys.argv) > 1 else os.environ.get("PORT", 8000))
     problema = _probar_puerto(puerto)
     if problema:
