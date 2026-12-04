@@ -236,10 +236,6 @@ P("Un autómata finito determinista (AFD) es una quíntupla (Q, Σ, δ, q₀, F)
 H2("Análisis sintáctico y árbol de una fórmula")
 P("Una fórmula bien formada se construye recursivamente a partir de proposiciones atómicas y conectivas, y su estructura se representa mediante un árbol sintáctico cuyas hojas son las proposiciones atómicas y cuyos nodos internos son conectivas (Huth y Ryan, 2004). Evaluar la fórmula equivale a recorrer el árbol de las hojas a la raíz. *Ejemplo aplicado:* la condición ¬(P ∧ R) ∨ Q tiene como raíz la disyunción, con hijos ¬(P ∧ R) y Q.")
 
-H2("Sistema de amortización francés")
-P("El sistema francés calcula una cuota constante C = M · r / (1 − (1 + r)⁻ᴺ), donde M es el monto, r la tasa periódica y N el número de cuotas. *Ejemplo aplicado:* un préstamo de 150 000 USD a 20 años con una tasa anual de 8,2 % (r = 0,082/12) genera una cuota mensual de aproximadamente 1 273,39 USD, resultado que se comprueba en el caso de prueba 1.")
-doc.paragraphs[-1].paragraph_format.first_line_indent = Inches(0.5)
-
 # ============================================================ METODOLOGÍA
 salto()
 H1("Metodologías")
@@ -272,10 +268,25 @@ bullets([
 H2("Seudocódigo")
 P("El siguiente seudocódigo se elaboró antes de la codificación y corresponde al diagrama de la Figura 1.")
 codigo(open(os.path.join(RAIZ, "informe", "pseudocodigo.txt"), encoding="utf-8").read(), 8)
+P("La Figura 2 muestra el mismo seudocódigo tal como se presenta dentro del programa (página */algoritmo* de la aplicación web).")
+figura(2, "Seudocódigo mostrado en la aplicación", os.path.join(IMG, "seudocodigo.png"), 6.0)
+H2("Cálculo de la cuota")
+P("Para las solicitudes aprobadas, el programa calcula la cuota con el sistema de amortización francés, C = M · r / (1 − (1 + r)⁻ᴺ), donde M es el monto, r la tasa periódica y N el número de cuotas. Por ejemplo, 150 000 USD a 20 años con tasa anual de 8,2 % (r = 0,082/12, N = 240) producen una cuota mensual de 1 273,39 USD, valor que coincide con el caso de prueba 1.")
+H2("Resumen de los elementos lógicos utilizados")
+P("La Tabla 4 resume dónde se aplica cada elemento de matemática discreta exigido por la temática y qué verifica en el programa.")
+tabla(4, "Elementos lógicos y su aplicación en el algoritmo", ["Elemento", "Definición breve", "Aplicación en el programa"], [
+ ["Proposiciones y conectivas", "Enunciados verdaderos o falsos combinados con ¬, ∧, ∨, →, ↔", "Cada condición de desembolso Gᵢ se escribe como fórmula con P, R, O, C, S, H, Q, X"],
+ ["Tablas de verdad", "Enumeran las 2ᵏ asignaciones de una fórmula", "Clasifican Gᵢ: una contradicción es un estado muerto y se rechaza"],
+ ["Equivalencias lógicas", "p ≡ q si p ↔ q es tautología (De Morgan, doble negación)", "Se obtiene ¬Gᵢ (condición de no desembolso) y se comprueba con tabla de verdad"],
+ ["Reglas de inferencia", "Modus ponens, modus tollens, simplificación, silogismo hipotético", "Gᵢ ⊨ P y Gᵢ ⊨ R; cadena E₁ → … → E_F; todas verificadas como tautologías"],
+ ["Cuantificadores", "∀ (para todo) y ∃ (existe)", "14 predicados sobre el conjunto de etapas deciden rechazo, ajuste o aprobación"],
+ ["Conjuntos y particiones", "Subconjuntos disjuntos cuya unión es el conjunto", "Las guardas de cada estado forman partición, lo que hace determinista el contrato"],
+ ["Autómata finito y grafos", "AFD (Q, Σ, δ, q₀, F); alcanzabilidad por BFS", "Verifica que E_F sea alcanzable y que no haya estados muertos"],
+], anchos=[1.5, 2.3, 2.7], size=9)
 
 H2("Implementación en código")
-P("La Tabla 4 relaciona cada archivo del programa con su función y con los conceptos de matemática discreta que implementa.")
-tabla(4, "Estructura del programa y matemática discreta aplicada", ["Archivo", "Función", "Matemática discreta"], [
+P("La Tabla 5 relaciona cada archivo del programa con su función y con los conceptos de matemática discreta que implementa.")
+tabla(5, "Estructura del programa y matemática discreta aplicada", ["Archivo", "Función", "Matemática discreta"], [
  ["prestamos/logica.py", "Parser de fórmulas, tablas de verdad, clasificación, equivalencia, consecuencia, De Morgan", "Lógica proposicional, tablas de verdad, equivalencias, inferencia, árboles"],
  ["prestamos/automata.py", "AFD del contrato, determinismo, BFS, estados muertos", "Autómatas, grafos, conjuntos y particiones"],
  ["prestamos/evaluador.py", "Algoritmo condicional: verificaciones, ajustes, tasa, cuota", "Cuantificadores, inferencia, aritmética"],
@@ -293,21 +304,21 @@ H2("Caso de prueba 1: contrato correcto (aprobado)")
 P(f"**Entrada.** Casa unifamiliar, monto de 150 000 USD, plazo de 20 años y garantía de 60 000 USD (cobertura de 40 %, superior al mínimo de 30 %). Cinco etapas (10 %, 20 %, 30 %, 20 % y 20 %) y condición de desembolso Gᵢ = P ∧ R ∧ O ∧ C en todas ellas. **Resultado esperado:** aprobado sin cambios, porque las condiciones son contingencias, exigen P y R, y suman 100 %.")
 c1 = R1["contrato"]
 P(f"**Resultado obtenido.** El programa devolvió *aprobado*. Las 14 verificaciones se cumplieron; la tasa anual fue de {es(c1['tasa_anual'], 1)} %, la cuota mensual de {es(c1['pagos']['cuota_mensual'])} USD en {c1['pagos']['numero_cuotas']} cuotas y el costo total de {es(c1['pagos']['costo_total'])} USD. Las condiciones se clasificaron como contingencia (por ejemplo, la tabla de verdad de P ∧ R ∧ O ∧ C tiene 16 filas y solo una verdadera). El autómata resultó determinista, con todos sus estados alcanzables, sin estados muertos y con el camino de éxito E₀ → E₁ → E₂ → E₃ → E₄ → E₅ → E_F. El silogismo hipotético E₁ → E_F se verificó como tautología con {c1['inferencia_contrato']['filas']} filas. El resultado coincide con lo esperado: **el caso se cumple**.")
-tabla(5, "Verificaciones del caso 1", ["Código", "Descripción", "Resultado"], [[v["codigo"], v["descripcion"], "Cumple" if v["cumple"] else "No cumple"] for v in R1["verificaciones"]], anchos=[1.5, 4.0, 0.9], size=8.5)
-figura(2, "Interfaz del programa: caso 1 (formulario con los datos de entrada)", os.path.join(IMG, "caso1_form.png"), 5.6)
-figura(3, "Interfaz del programa: caso 1 (resultado aprobado)", os.path.join(IMG, "caso1_resultado.png"), 5.6)
+tabla(6, "Verificaciones del caso 1", ["Código", "Descripción", "Resultado"], [[v["codigo"], v["descripcion"], "Cumple" if v["cumple"] else "No cumple"] for v in R1["verificaciones"]], anchos=[1.5, 4.0, 0.9], size=8.5)
+figura(3, "Interfaz del programa: caso 1 (formulario con los datos de entrada)", os.path.join(IMG, "caso1_form.png"), 5.6)
+figura(4, "Interfaz del programa: caso 1 (resultado aprobado)", os.path.join(IMG, "caso1_resultado.png"), 5.6)
 
 H2("Caso de prueba 2: condición contradictoria (rechazado)")
 P("**Entrada.** Los mismos datos del caso 1, pero la condición de la etapa 2 (cimientos) se escribió como G₂ = P ∧ R ∧ ¬P, que exige a la vez que el saldo sea suficiente y que no lo sea. **Resultado esperado:** rechazo, pues G₂ es una contradicción y deja el contrato con un estado muerto.")
 P(f"**Resultado obtenido.** El programa devolvió *rechazado* con la razón: «{R2['razones'][0]}». La tabla de verdad de G₂ (Tabla 3 del marco teórico) muestra que es falsa en todas sus filas. Con ella, el algoritmo se detuvo antes de calcular tasa y cuota, tal como indica el diagrama de flujo. El resultado coincide con lo esperado: **el caso se cumple** y demuestra que el algoritmo evita desplegar un contrato donde el dinero quedaría atrapado.")
-figura(4, "Interfaz del programa: caso 2 (resultado rechazado por contradicción)", os.path.join(IMG, "caso2_resultado.png"), 5.6)
+figura(5, "Interfaz del programa: caso 2 (resultado rechazado por contradicción)", os.path.join(IMG, "caso2_resultado.png"), 5.6)
 
 H2("Caso de prueba 3: propuesta que se ajusta (aprobado con ajustes)")
 c3 = R3["contrato"]
 ajustes = " ".join(a if isinstance(a, str) else str(a) for a in R3["ajustes"])
 P(f"**Entrada.** Tres etapas con 50 %, 30 % y 30 % de los fondos (suma 110 %, y un anticipo de 50 % que excede el máximo permitido de 20 % para una casa). **Resultado esperado:** la propuesta no es lógicamente inconsistente, solo incumple reglas ajustables; por tanto, debe aprobarse con una contraoferta.")
 P(f"**Resultado obtenido.** El programa devolvió *aprobado con ajustes*. Ajustes aplicados: {ajustes} Tasa anual de {es(c3['tasa_anual'], 1)} % y cuota mensual de {es(c3['pagos']['cuota_mensual'])} USD. La suma de la distribución aprobada es {sum(e['pct'] if 'pct' in e else e.get('porcentaje', 0) for e in c3['etapas']):.0f} %. **El caso se cumple.**")
-figura(5, "Interfaz del programa: caso 3 (resultado aprobado con ajustes)", os.path.join(IMG, "caso3_resultado.png"), 5.6)
+figura(6, "Interfaz del programa: caso 3 (resultado aprobado con ajustes)", os.path.join(IMG, "caso3_resultado.png"), 5.6)
 
 H2("Pruebas automáticas")
 P("Además de los casos anteriores, el proyecto incluye 24 pruebas automáticas con unittest que comprueban, entre otras cosas, la tabla de verdad de las conectivas, la detección de contradicciones y tautologías, las leyes de De Morgan, las reglas de inferencia como tautologías, el determinismo del autómata y el rechazo y ajuste de solicitudes. Todas se ejecutan correctamente con el comando *python -m unittest discover -s tests -t .*.")
