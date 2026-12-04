@@ -19,7 +19,7 @@ def inicio():
 
 @app.get("/algoritmo")
 def algoritmo():
-    ruta = os.path.join(os.path.dirname(__file__), "informe", "pseudocodigo.txt")
+    ruta = os.path.join(os.path.dirname(__file__), "docs", "seudocodigo.txt")
     with open(ruta, encoding="utf-8") as f:
         return render_template("algoritmo.html", seudocodigo=f.read())
 

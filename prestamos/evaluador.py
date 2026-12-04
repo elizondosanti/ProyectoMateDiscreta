@@ -39,9 +39,7 @@ class SolicitudInvalida(ValueError):
     pass
 
 
-# ------------------------------------------------------------ entrada
-
-
+# entrada
 def _numero(valor, campo, minimo=None):
     try:
         x = float(valor)
@@ -85,9 +83,7 @@ def normalizar_solicitud(datos: dict) -> dict:
     }
 
 
-# --------------------------------------------------- verificaciones formales
-
-
+# verificaciones formales
 def _verif(codigo, formula, descripcion, cumple, detalle, tipo="ajustable"):
     return {"codigo": codigo, "formula": formula, "descripcion": descripcion,
             "cumple": bool(cumple), "detalle": detalle, "tipo": tipo}
@@ -133,7 +129,7 @@ def verificar_propuesta(sol: dict, reglas: dict, condiciones) -> list[dict]:
     duracion_max = _duracion_max(sol["tipo"])
     v = []
 
-    # --- Requisitos no negociables (rechazo) ---
+    # Requisitos no negociables (rechazo)
     v.append(_verif(
         "MONTO", f"{_fmt(reglas['monto_min'])} ≤ M ≤ {_fmt(reglas['monto_max'])}",
         "El monto solicitado está dentro del rango para el tipo de proyecto",
@@ -167,7 +163,7 @@ def verificar_propuesta(sol: dict, reglas: dict, condiciones) -> list[dict]:
                     "Ninguna etapa puede desembolsar sin evidencia validada del avance", not sin_evid,
                     f"La(s) etapa(s) {sin_evid} no exigen R" if sin_evid else "Todas exigen R", "requisito"))
 
-    # --- Condiciones de la propuesta que el sistema puede ajustar ---
+    # Condiciones de la propuesta que el sistema puede ajustar
     v.append(_verif("N_ETAPAS", f"{reglas['etapas_min']} ≤ |Etapas| ≤ {reglas['etapas_max']}",
                     "Número de etapas permitido", reglas["etapas_min"] <= n <= reglas["etapas_max"], f"|Etapas| = {n}"))
     v.append(_verif("SUMA_100", "Σ pct(e) = 100 %", "La distribución de fondos suma exactamente 100 %",
@@ -204,9 +200,7 @@ def _duracion_max(tipo_id):
     return round(1.5 * sum(e["dias"] for e in K.plantilla_etapas(tipo_id)))
 
 
-# ------------------------------------------------------------ ajustes
-
-
+# ajustes
 def _limites(n, reglas):
     lo = [float(K.PCT_MIN_ETAPA)] * n
     hi = [float(reglas["pct_max_etapa"])] * n
@@ -304,9 +298,7 @@ def ajustar(sol: dict, reglas: dict) -> tuple[list[dict], list[str]]:
     return etapas, cambios
 
 
-# ----------------------------------------------------------- condiciones
-
-
+# condiciones
 def calcular_tasa(sol, reglas, etapas, cobertura):
     desglose = [("Tasa base (riesgo " + reglas["perfil_nombre"].lower() + ")", reglas["tasa_base"])]
     razon = cobertura / reglas["cobertura_min"]
@@ -376,9 +368,7 @@ def tolerancia_max(dias):
     return max(30, round(dias * 0.5))
 
 
-# --------------------------------------------------------------- principal
-
-
+# principal
 def evaluar(datos: dict) -> dict:
     sol = normalizar_solicitud(datos)
     reglas = K.reglas_tipo(sol["tipo"])

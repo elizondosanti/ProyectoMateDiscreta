@@ -7,7 +7,7 @@ import unicodedata
 
 from .logica import PROPOSICIONES
 
-# --------------------------------------------------------- perfiles de riesgo
+# perfiles de riesgo
 # tasa_base: % anual. cobertura_min: garantía / monto del préstamo.
 PERFILES = {
     "bajo": {
@@ -35,7 +35,7 @@ PERFILES = {
 PCT_MIN_ETAPA = 5  # ninguna etapa puede liberar menos del 5 %
 TASA_MIN, TASA_MAX = 6.0, 22.0
 
-# ----------------------------------------------------- plantillas de etapas
+# plantillas de etapas
 # (nombre, % de fondos, días de ejecución)
 ARQUETIPOS = {
     "vivienda": [
@@ -86,7 +86,7 @@ ARQUETIPOS = {
     ],
 }
 
-# ------------------------------------------------------------ tipos de proyecto
+# tipos de proyecto
 # id, nombre, categoría, arquetipo, perfil, monto mín, monto máx (USD),
 # factor de duración, plazo máximo del préstamo (años)
 _TIPOS = [
@@ -157,7 +157,7 @@ TIPOS = {
     for t in _TIPOS
 }
 
-# ---------------------------------------------------------- hitos por etapa
+# hitos por etapa
 # Palabra clave en el nombre de la etapa -> (hito verificable, evidencias)
 _HITOS = [
     ("permiso", "Permisos de construcción aprobados y registrados",

@@ -35,9 +35,7 @@ class ErrorFormula(ValueError):
     pass
 
 
-# ----------------------------------------------------------------- AST
-
-
+# AST
 @dataclass(frozen=True)
 class Var:
     nombre: str
@@ -120,8 +118,7 @@ def variables(formula) -> list[str]:
     return sorted(encontradas, key=lambda x: (orden.index(x) if x in orden else 99, x))
 
 
-# -------------------------------------------------------------- parser
-
+# parser
 _SINONIMOS = [
     (r"<->|<=>|↔", "↔"),
     (r"->|=>|→", "→"),
@@ -226,9 +223,7 @@ def parsear(texto: str, permitidas=PROPOSICIONES):
     return arbol
 
 
-# ------------------------------------------------------- tablas de verdad
-
-
+# tablas de verdad
 def asignaciones(nombres):
     for valores in itertools.product([True, False], repeat=len(nombres)):
         yield dict(zip(nombres, valores))
@@ -292,9 +287,7 @@ def y(*formulas):
     return r
 
 
-# ------------------------------------------------- equivalencias e inferencia
-
-
+# equivalencias e inferencia
 def forma_normal_negativa(f):
     """Reescribe f sólo con ¬ sobre átomos, aplicando equivalencias lógicas:
 
